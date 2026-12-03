@@ -175,29 +175,57 @@ export type Screen = {
 export type PipelineStep = {
   title: string;
   detail: string;
-  kind: "io" | "llm" | "rules";
+  kind: "io" | "llm" | "ml" | "rules";
   side?: string;
+};
+
+/** A heading whose last words are set in the italic serif accent. */
+export type Heading = { text: string; em: string };
+
+export type CoverageResults = {
+  kind: "coverage";
+  title: string;
+  total: number;
+  covered: number;
+  compliant: number;
+  toVerify: number;
+  notCompliant: number;
+  verdict: string;
+  summary: string[];
+};
+
+export type ModelResults = {
+  kind: "models";
+  title: string;
+  metric: string;
+  models: { name: string; value: number; detail: string; chosen?: boolean }[];
+  summary: string[];
+};
+
+export type DemoVideo = {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+  caption: string;
 };
 
 export type CaseStudy = {
   slug: string;
   headline: string;
+  /** Address shown in the browser frame around screenshots. */
+  appUrl: string;
   meta: { label: string; value: string }[];
   stats: { value: number; suffix?: string; label: string }[];
+  headings: { problem: Heading; pipeline: Heading; tour: string };
   problem: string[];
   pipeline: PipelineStep[];
   pipelineNote: string;
+  /** Short muted highlight clip shown at the top instead of the first screenshot. */
+  video?: DemoVideo;
   screens: Screen[];
   highlights: { title: string; text: string; code?: string }[];
-  results: {
-    total: number;
-    covered: number;
-    compliant: number;
-    toVerify: number;
-    notCompliant: number;
-    verdict: string;
-    summary: string[];
-  };
+  results: CoverageResults | ModelResults;
   takeaways: string[];
 };
 
@@ -278,6 +306,7 @@ const tenderScreens: Screen[] = [
 
 const tenderCaseStudy: CaseStudy = {
   slug: "medical-tender-ai",
+  appUrl: "medical-tender-ai.app",
   headline:
     "An AI assistant that reads public medical tenders, checks every requirement against the company's catalogue, and recommends whether to bid.",
   meta: [
@@ -293,6 +322,11 @@ const tenderCaseStudy: CaseStudy = {
     { value: 43, label: "automated tests" },
     { value: 7350, suffix: "+", label: "lines of code" },
   ],
+  headings: {
+    problem: { text: "Hours of reading for a ", em: "yes or no." },
+    pipeline: { text: "The model reads. ", em: "Rules decide." },
+    tour: "From a PDF to a decision, in six screens.",
+  },
   problem: [
     "BM Médicale answers public tenders from Tunisian hospitals. Each tender is a long PDF, often mixing French and Arabic, listing hundreds of items with technical requirements hidden in free text.",
     "Deciding whether to bid meant reading every line by hand and comparing it with the company's products. It took hours, and a missed requirement has a real commercial cost.",
@@ -341,6 +375,8 @@ def decide(rules) -> Verdict:
     },
   ],
   results: {
+    kind: "coverage",
+    title: "Results on a real tender",
     total: 273,
     covered: 27,
     compliant: 19,
@@ -356,6 +392,149 @@ def decide(rules) -> Verdict:
     "Separate what is probabilistic from what is deterministic: the LLM reads, rules decide.",
     "Design for a non-technical user with incomplete, messy data, where errors have a real cost.",
     "Never overwrite model output: layered corrections keep history, allow undo and measure extraction quality.",
+  ],
+};
+
+const odooScreens: Screen[] = [
+  {
+    src: "/projects/odoo-forecasting/01-list.webp",
+    width: 1600,
+    height: 863,
+    label: "Projects",
+    title: "A forecast for every project",
+    caption:
+      "A Predicted End Date column added to Odoo's project list, with the predicted duration next to the real one. Red when the forecast lands after the planned end, green when it is on time.",
+  },
+  {
+    src: "/projects/odoo-forecasting/02-project.webp",
+    width: 1600,
+    height: 646,
+    label: "Project",
+    title: "The prediction, inside the project form",
+    caption:
+      "Alpha-16: 183 predicted days against 216 real days. The forecast sits in a Project Prediction block, next to the dates the manager already edits.",
+  },
+  {
+    src: "/projects/odoo-forecasting/03-task.webp",
+    width: 1600,
+    height: 863,
+    label: "Task",
+    title: "Every task carries the model's inputs",
+    caption:
+      "Planned and effective hours, actual dates, dependencies and assigned employees with their absences. The module turns them into seven features stored on the task.",
+  },
+  {
+    src: "/projects/odoo-forecasting/04-dependencies.webp",
+    width: 1600,
+    height: 863,
+    label: "Dependencies",
+    title: "Dependencies feed the delay",
+    caption:
+      "Linking a task to the tasks it waits on. The dependency delay, the worst slip among them, is one of the model's features.",
+  },
+  {
+    src: "/projects/odoo-forecasting/05-live.webp",
+    width: 1600,
+    height: 863,
+    label: "Live",
+    title: "New project, instant forecast",
+    caption:
+      "A project created during the demo ('tester', near the bottom) gets its predicted end date as soon as its tasks are filled in.",
+  },
+];
+
+const odooCaseStudy: CaseStudy = {
+  slug: "odoo-forecasting",
+  appUrl: "localhost:8069 · Odoo 17",
+  headline:
+    "An Odoo module that forecasts when a project will really finish, from its tasks, hours, dependencies and team absences, and shows it where managers already plan.",
+  meta: [
+    { label: "Role", value: "Machine Learning Intern" },
+    { label: "Company", value: "Yonnov'IA · R&D, France" },
+    { label: "Timeline", value: "Summer 2025 · remote" },
+    { label: "Scope", value: "Data, features, models, Odoo module" },
+  ],
+  stats: [
+    { value: 76, suffix: "%", label: "mean precision on unseen projects" },
+    { value: 4, label: "models compared" },
+    { value: 7, label: "features per task" },
+    { value: 100, label: "synthetic projects" },
+    { value: 660, label: "synthetic tasks" },
+  ],
+  headings: {
+    problem: { text: "Deadlines slip ", em: "before anyone notices." },
+    pipeline: { text: "Trained offline. ", em: "Predicted live." },
+    tour: "Inside Odoo, in five screens.",
+  },
+  problem: [
+    "Project plans drift: a dependency finishes late, someone is absent, a task takes more hours than planned. The planned end date stays the same until the deadline is already missed.",
+    "Yonnov'IA's R&D team wanted Odoo, where projects and tasks are already managed, to forecast each project's real completion date from its task data, so a manager sees a delay coming instead of discovering it.",
+  ],
+  pipeline: [
+    { title: "Odoo data", detail: "Projects, tasks, hours, dependencies, employees", kind: "io", side: "PostgreSQL" },
+    { title: "Task features", detail: "7 computed fields, refreshed on every change", kind: "rules" },
+    { title: "Project vector", detail: "Task features averaged per project", kind: "rules" },
+    { title: "Random Forest", detail: "Predicts the duration in days", kind: "ml", side: "scikit-learn" },
+    { title: "End date", detail: "Start date + predicted duration", kind: "rules" },
+    { title: "Odoo views", detail: "List column, project form, red / green flag", kind: "io" },
+  ],
+  pipelineNote:
+    "Training happens offline on the synthetic history: four models were tuned with GridSearchCV and the Random Forest ships inside the module. Because the features are stored computed fields, editing hours, assignees or dependencies updates the forecast at once.",
+  video: {
+    src: "/projects/odoo-forecasting/demo.mp4",
+    poster: "/projects/odoo-forecasting/demo-poster.webp",
+    width: 1280,
+    height: 690,
+    caption:
+      "Demo, sped up: forecasts in the project list, a project's prediction, task features, then a new project whose forecast updates as tasks and dependencies are added. All data is synthetic.",
+  },
+  screens: odooScreens,
+  highlights: [
+    {
+      title: "Predict a duration, not a date",
+      text: "Predicting the end date directly gave imprecise results. Predicting the number of days and adding it to the start date made the target simpler and the forecast more reliable.",
+      code: `days = int(model.predict(X)[0])
+project.predicted_end_date = (
+    project.date_start + timedelta(days=days)
+)`,
+    },
+    {
+      title: "Features that live in Odoo",
+      text: "The features are stored computed fields on the task model. Odoo recomputes them, and the forecast with them, whenever hours, assignees or dependencies change: no separate job to run.",
+      code: `@api.depends("planned_hours", "effective_hours",
+             "employees_assigned_ids", "depends_ids")
+def _compute_ai_features(self):
+    for t in self:
+        t.num_dependencies = len(t.depends_ids)`,
+    },
+    {
+      title: "Split by project, not by task",
+      text: "All tasks of a project share its duration. Splitting the train and test sets at project level keeps one project from appearing on both sides, so the score is not inflated by leakage.",
+    },
+    {
+      title: "History, generated",
+      text: "With no usable history, I wrote a generator with Faker: projects split into five phases from Planning to Deployment, task dependencies, and employees with absences, so every feature has something to learn from.",
+    },
+  ],
+  results: {
+    kind: "models",
+    title: "Model comparison",
+    metric: "Mean precision on held-out projects",
+    models: [
+      { name: "Random Forest", value: 75.9, detail: "MAE 37.7 days", chosen: true },
+      { name: "Linear Regression", value: 75.8, detail: "MAE 37.7 days" },
+      { name: "XGBoost", value: 74.9, detail: "MAE 34.3 days" },
+      { name: "LightGBM", value: 52.9, detail: "MAE 60.4 days" },
+    ],
+    summary: [
+      "Each model was tuned with GridSearchCV and scored on projects it never saw during training. Precision here is 100% minus the relative error on the project's duration.",
+      "Random Forest came out on top at 76% and is the model shipped in the module. LightGBM trailed far behind on such a small dataset.",
+    ],
+  },
+  takeaways: [
+    "Reframe the target before tuning the model: predicting a duration worked where predicting a date did not.",
+    "A model is useful where people already work: the forecast lives in Odoo's own views, not in a separate dashboard.",
+    "Synthetic data gets a project started; real history and richer features are what move accuracy further.",
   ],
 };
 
@@ -390,13 +569,15 @@ export const projects: Project[] = [
       "An Odoo ERP extension for project and task management that predicts when a project will actually finish, with the forecast shown right where managers plan their work.",
     features: [
       "Predicts project completion dates with 76% precision",
-      "Synthetic dataset of 100 projects and 661 tasks",
+      "Synthetic dataset of 100 projects and 660 tasks",
       "Compared Linear Regression, XGBoost, LightGBM and Random Forest",
       "Custom Odoo module with an interface to visualize predictions",
     ],
     stack: ["Python", "scikit-learn", "XGBoost", "LightGBM", "Odoo", "PostgreSQL"],
     art: "forecast",
     privateNote: "Code owned by Yonnov'IA",
+    cover: odooScreens[0],
+    caseStudy: odooCaseStudy,
   },
   {
     id: "ecommerce-platform",
@@ -458,6 +639,7 @@ export const timeline: TimelineEntry[] = [
       "Worked in an Agile Scrum team with daily stand-ups and weekly sprint reviews",
     ],
     tags: ["Python", "XGBoost", "Odoo", "Scrum"],
+    caseStudy: "odoo-forecasting",
   },
   {
     id: "mazdev",

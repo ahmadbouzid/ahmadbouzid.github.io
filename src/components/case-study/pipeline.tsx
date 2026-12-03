@@ -7,6 +7,7 @@ import type { PipelineStep } from "@/content/profile";
 const kindLabel: Record<PipelineStep["kind"], string> = {
   io: "Input / output",
   llm: "LLM · probabilistic",
+  ml: "ML model · learned",
   rules: "Rules · deterministic",
 };
 
@@ -36,7 +37,7 @@ export function Pipeline({ steps }: { steps: PipelineStep[] }) {
                   animate={{ scale: isActive ? 1.03 : 1 }}
                   transition={{ duration: 0.4 }}
                   className={`relative h-full rounded-2xl border p-4 transition-colors duration-500 ${
-                    step.kind === "llm" ? "border-dashed" : ""
+                    step.kind === "llm" || step.kind === "ml" ? "border-dashed" : ""
                   } ${
                     isActive
                       ? "border-accent bg-accent-soft"
@@ -47,7 +48,7 @@ export function Pipeline({ steps }: { steps: PipelineStep[] }) {
                 >
                   <p
                     className={`mb-2 font-mono text-[9px] tracking-[0.16em] uppercase ${
-                      step.kind === "llm" ? "text-fg" : step.kind === "rules" ? "text-accent" : "text-muted"
+                      step.kind === "llm" || step.kind === "ml" ? "text-fg" : step.kind === "rules" ? "text-accent" : "text-muted"
                     }`}
                   >
                     {kindLabel[step.kind]}

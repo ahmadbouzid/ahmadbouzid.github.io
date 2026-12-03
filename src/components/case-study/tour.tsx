@@ -8,7 +8,7 @@ import type { Screen } from "@/content/profile";
 import { BrowserFrame } from "../browser-frame";
 
 /** Step-by-step product tour over real screenshots. */
-export function ProductTour({ screens }: { screens: Screen[] }) {
+export function ProductTour({ screens, url }: { screens: Screen[]; url: string }) {
   const id = useId();
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -79,7 +79,7 @@ export function ProductTour({ screens }: { screens: Screen[] }) {
         aria-labelledby={`${id}-tab-${index}`}
         className="grid gap-8 lg:grid-cols-12 lg:items-center"
       >
-        <BrowserFrame className="lg:col-span-8">
+        <BrowserFrame url={url} className="lg:col-span-8">
           <div className="relative aspect-[16/10] overflow-hidden bg-surface">
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
               <motion.div

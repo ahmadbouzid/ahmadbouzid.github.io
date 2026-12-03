@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { CaseStudy } from "@/content/profile";
+import type { CoverageResults } from "@/content/profile";
 
 /** Stacked bar of the lines the company can supply, as the app's own matching view shows them. */
-export function ResultsChart({ results }: { results: CaseStudy["results"] }) {
+export function ResultsChart({ results }: { results: CoverageResults }) {
   const segments = [
     { label: "Compliant", value: results.compliant, className: "bg-accent" },
     {
