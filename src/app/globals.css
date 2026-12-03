@@ -4,36 +4,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f4f2ed;
-  --bg-elevated: #fbfaf7;
-  --surface: #ebe8e1;
-  --fg: #141413;
-  --fg-soft: #3a3936;
-  --muted: #6c6a64;
-  --line: rgb(20 20 19 / 0.1);
-  --line-strong: rgb(20 20 19 / 0.18);
-  --accent: #b93a1c;
-  --accent-soft: rgb(185 58 28 / 0.09);
-  --accent-fg: #fbfaf7;
-  --grid: rgb(20 20 19 / 0.07);
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 20px 40px -24px rgb(20 20 19 / 0.25);
+  --bg: #f5f6f8;
+  --bg-elevated: #ffffff;
+  --surface: #eceef2;
+  --fg: #0f1115;
+  --fg-soft: #343843;
+  --muted: #5f6573;
+  --line: rgb(15 17 21 / 0.09);
+  --line-strong: rgb(15 17 21 / 0.17);
+  --accent: #2f4ce0;
+  --accent-soft: rgb(47 76 224 / 0.09);
+  --accent-fg: #ffffff;
+  --grid: rgb(15 17 21 / 0.07);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 20px 40px -24px rgb(15 23 42 / 0.22);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0d0d0e;
-  --bg-elevated: #141416;
-  --surface: #1b1b1e;
-  --fg: #edebe6;
-  --fg-soft: #c9c6bf;
-  --muted: #8f8c86;
-  --line: rgb(237 235 230 / 0.09);
-  --line-strong: rgb(237 235 230 / 0.16);
-  --accent: #ff6b47;
-  --accent-soft: rgb(255 107 71 / 0.12);
-  --accent-fg: #0d0d0e;
-  --grid: rgb(237 235 230 / 0.06);
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -28px rgb(0 0 0 / 0.8);
+  --bg: #0a0b0f;
+  --bg-elevated: #12141a;
+  --surface: #1a1d25;
+  --fg: #eceef3;
+  --fg-soft: #c3c7d1;
+  --muted: #8a90a0;
+  --line: rgb(236 238 243 / 0.08);
+  --line-strong: rgb(236 238 243 / 0.15);
+  --accent: #7c93ff;
+  --accent-soft: rgb(124 147 255 / 0.12);
+  --accent-fg: #0a0b0f;
+  --grid: rgb(236 238 243 / 0.06);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -28px rgb(0 0 0 / 0.85);
   color-scheme: dark;
 }
 
@@ -68,6 +68,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  /* Keep the scrollbar's space reserved so locking scroll never shifts the layout. */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
 

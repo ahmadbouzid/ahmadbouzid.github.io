@@ -1,9 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion, useScroll } from "framer-motion";
-import { Briefcase, GraduationCap } from "lucide-react";
+import { ArrowUpRight, Briefcase, GraduationCap } from "lucide-react";
 import { useRef, useState } from "react";
 import { timeline, type TimelineEntry } from "@/content/profile";
+import { layoutIdFor, useCaseStudy } from "../case-study/context";
 import { SectionHeading } from "../section-heading";
 
 const filters = [
@@ -91,6 +92,8 @@ export function Experience() {
 
 function TimelineItem({ entry }: { entry: TimelineEntry }) {
   const Icon = entry.kind === "work" ? Briefcase : GraduationCap;
+  const { open } = useCaseStudy();
+  const slug = entry.caseStudy;
 
   return (
     <motion.li
@@ -106,7 +109,11 @@ function TimelineItem({ entry }: { entry: TimelineEntry }) {
         <Icon className="size-4" aria-hidden="true" />
       </span>
 
-      <div className="group rounded-3xl border border-line bg-bg-elevated p-6 transition-[border-color,transform] duration-500 hover:translate-x-1 hover:border-line-strong sm:p-8">
+      <motion.div
+        layoutId={slug ? layoutIdFor(slug, "timeline") : undefined}
+        style={slug ? { borderRadius: 24 } : undefined}
+        className="group rounded-3xl border border-line bg-bg-elevated p-6 transition-[border-color,translate] duration-500 hover:translate-x-1 hover:border-line-strong sm:p-8"
+      >
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <p className="font-mono text-xs tracking-[0.14em] text-accent uppercase">{entry.period}</p>
           <p className="text-xs text-muted">{entry.location}</p>
@@ -129,7 +136,17 @@ function TimelineItem({ entry }: { entry: TimelineEntry }) {
             ))}
           </ul>
         ) : null}
-      </div>
+        {slug ? (
+          <button
+            type="button"
+            onClick={(event) => open(slug, "timeline", event.currentTarget)}
+            className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-sm font-medium transition-colors hover:border-accent hover:text-accent"
+          >
+            View the project
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
+      </motion.div>
     </motion.li>
   );
 }

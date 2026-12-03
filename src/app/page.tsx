@@ -1,4 +1,6 @@
 import { BackToTop } from "@/components/back-to-top";
+import { CaseStudyProvider } from "@/components/case-study/context";
+import { CaseStudyOverlay } from "@/components/case-study/overlay";
 import { Loader } from "@/components/loader";
 import { Navbar } from "@/components/navbar";
 import { About } from "@/components/sections/about";
@@ -41,6 +43,7 @@ export default function Home() {
       >
         Skip to content
       </a>
+      <CaseStudyProvider>
       <Loader />
       <Navbar />
       <main id="main">
@@ -53,6 +56,8 @@ export default function Home() {
       </main>
       <Footer />
       <BackToTop />
+      <CaseStudyOverlay />
+      </CaseStudyProvider>
     </>
   );
 }
