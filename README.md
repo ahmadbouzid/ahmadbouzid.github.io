@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ahmad Bouzid · Portfolio
 
-## Getting Started
+Personal portfolio: Next.js 16 (App Router, static export), TypeScript, Tailwind CSS v4, Framer Motion, Lucide icons and next-themes.
 
-First, run the development server:
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run lint
+npm run build      # static site written to out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Edit content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All text, skills, projects and timeline entries live in `src/content/profile.ts`.
+Components only render that data.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Photo: `public/ahmad-bouzid.webp`
+- CV download: `public/ahmad-bouzid-cv.pdf`
+- Social preview image: `public/og-image.png`
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public URL, used for the canonical link, sitemap and social previews. Picked up automatically on Vercel. |
+| `NEXT_PUBLIC_WEB3FORMS_KEY` | Free access key from [web3forms.com](https://web3forms.com). Messages from the contact form go to the inbox the key was created for. Without it, the form opens the visitor's mail app with the message pre-filled. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
+Live at **https://ahmadbouzid.github.io**. Every push to `main` runs `.github/workflows/deploy.yml`,
+which lints, builds the static site and publishes `out/` to GitHub Pages.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+To enable in-page sending for the contact form, add a repository secret named `WEB3FORMS_KEY`
+(Settings → Secrets and variables → Actions) and re-run the workflow.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Structure
+
+```
+src/
+  app/            layout (fonts, metadata), page, robots, sitemap, icon
+  components/     navbar, loader, theme toggle, reveal, spotlight card, contact form…
+    sections/     hero, about, skills, projects, experience, contact, footer
+  content/        profile.ts (all personal content)
+  lib/            active-section and intro hooks
+```
