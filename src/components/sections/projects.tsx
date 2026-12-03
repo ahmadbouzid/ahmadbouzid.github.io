@@ -77,31 +77,33 @@ function ProjectCard({ project, featured = false }: { project: Project; featured
         featured ? "lg:flex-row" : ""
       }`}
     >
-      <div className={`relative overflow-hidden border-line bg-surface ${featured ? "border-b lg:w-[55%] lg:border-r lg:border-b-0" : "aspect-[16/10] border-b"}`}>
-        <div className={featured ? "aspect-[16/10] h-full lg:aspect-auto" : "h-full"}>
-          {project.cover ? (
-            <button
-              type="button"
-              onClick={openStudy}
-              tabIndex={-1}
-              aria-hidden="true"
-              className="flex h-full w-full cursor-pointer items-center p-5 sm:p-8"
-            >
-              <div className="max-h-full w-full overflow-hidden rounded-xl border border-line-strong bg-bg shadow-(--shadow) transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03] group-hover:-rotate-1">
-                <Image
-                  src={project.cover.src}
-                  alt=""
-                  width={project.cover.width}
-                  height={project.cover.height}
-                  sizes="(min-width: 1024px) 600px, 95vw"
-                  className="h-auto w-full"
-                />
-              </div>
-            </button>
-          ) : (
-            <ProjectArt kind={project.art} />
-          )}
+      <div
+        className={`relative flex flex-col overflow-hidden border-line bg-surface ${featured ? "border-b lg:w-[55%] lg:border-r lg:border-b-0" : "border-b"}`}
+      >
+        {/* The illustration shows the idea; the screenshot below it shows the real product. */}
+        <div className={`aspect-[16/10] overflow-hidden ${featured ? "lg:aspect-auto lg:min-h-56 lg:flex-1" : ""}`}>
+          <ProjectArt kind={project.art} />
         </div>
+        {project.cover ? (
+          <button
+            type="button"
+            onClick={openStudy}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="block w-full shrink-0 cursor-pointer px-5 pb-5 sm:px-8 sm:pb-8"
+          >
+            <div className="overflow-hidden rounded-xl border border-line-strong bg-bg shadow-(--shadow) transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.02] group-hover:-rotate-1">
+              <Image
+                src={project.cover.src}
+                alt=""
+                width={project.cover.width}
+                height={project.cover.height}
+                sizes="(min-width: 1024px) 600px, 95vw"
+                className="h-auto w-full"
+              />
+            </div>
+          </button>
+        ) : null}
         <span className="absolute top-4 left-4 rounded-full bg-bg/85 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-fg uppercase backdrop-blur">
           {featured ? "Featured · " : ""}
           {project.period}
