@@ -85,9 +85,9 @@ function ProjectCard({ project, featured = false }: { project: Project; featured
               onClick={openStudy}
               tabIndex={-1}
               aria-hidden="true"
-              className="block h-full w-full cursor-pointer p-5 sm:p-8"
+              className="flex h-full w-full cursor-pointer items-center p-5 sm:p-8"
             >
-              <div className="h-full overflow-hidden rounded-xl border border-line-strong bg-bg shadow-(--shadow) transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03] group-hover:-rotate-1">
+              <div className="max-h-full w-full overflow-hidden rounded-xl border border-line-strong bg-bg shadow-(--shadow) transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03] group-hover:-rotate-1">
                 <Image
                   src={project.cover.src}
                   alt=""
