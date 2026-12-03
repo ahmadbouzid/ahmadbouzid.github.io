@@ -59,7 +59,7 @@ export function Contact() {
                 </a>
               ))}
               <p className="flex items-center gap-2 pt-3 pl-1 text-sm text-muted">
-                <MapPin className="size-4" aria-hidden="true" /> {profile.location} · {profile.relocation}
+                <MapPin className="size-4" aria-hidden="true" /> {profile.location}
               </p>
             </Reveal>
           </div>

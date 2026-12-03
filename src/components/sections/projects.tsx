@@ -1,5 +1,11 @@
-import { ArrowUpRight, Check, Lock } from "lucide-react";
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowUpRight, Check, Lock, Maximize2 } from "lucide-react";
+import Image from "next/image";
+import type { MouseEvent } from "react";
 import { profile, projects, type Project } from "@/content/profile";
+import { layoutIdFor, useCaseStudy } from "../case-study/context";
 import { GitHubIcon } from "../icons";
 import { ProjectArt } from "../project-art";
 import { Reveal } from "../reveal";
@@ -52,9 +58,20 @@ export function Projects() {
 
 function ProjectCard({ project, featured = false }: { project: Project; featured?: boolean }) {
   const titleId = `${project.id}-title`;
+  const { open } = useCaseStudy();
+  const study = project.caseStudy;
+  const openStudy = study
+    ? (event: MouseEvent<HTMLElement>) => {
+        // The thumbnail is hidden from assistive tech, so focus returns to the card's main button.
+        const cta = event.currentTarget.closest("article")?.querySelector<HTMLElement>("[data-case-study-cta]");
+        open(study.slug, "project", cta ?? event.currentTarget);
+      }
+    : undefined;
 
   return (
-    <article
+    <motion.article
+      layoutId={study ? layoutIdFor(study.slug, "project") : undefined}
+      style={study ? { borderRadius: 32 } : undefined}
       aria-labelledby={titleId}
       className={`group relative flex h-full flex-col overflow-hidden rounded-[2rem] border border-line bg-bg-elevated shadow-(--shadow) transition-[transform,border-color] duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1.5 hover:border-line-strong ${
         featured ? "lg:flex-row" : ""
@@ -62,7 +79,28 @@ function ProjectCard({ project, featured = false }: { project: Project; featured
     >
       <div className={`relative overflow-hidden border-line bg-surface ${featured ? "border-b lg:w-[55%] lg:border-r lg:border-b-0" : "aspect-[16/10] border-b"}`}>
         <div className={featured ? "aspect-[16/10] h-full lg:aspect-auto" : "h-full"}>
-          <ProjectArt kind={project.art} />
+          {project.cover ? (
+            <button
+              type="button"
+              onClick={openStudy}
+              tabIndex={-1}
+              aria-hidden="true"
+              className="block h-full w-full cursor-pointer p-5 sm:p-8"
+            >
+              <div className="h-full overflow-hidden rounded-xl border border-line-strong bg-bg shadow-(--shadow) transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03] group-hover:-rotate-1">
+                <Image
+                  src={project.cover.src}
+                  alt=""
+                  width={project.cover.width}
+                  height={project.cover.height}
+                  sizes="(min-width: 1024px) 600px, 95vw"
+                  className="h-auto w-full"
+                />
+              </div>
+            </button>
+          ) : (
+            <ProjectArt kind={project.art} />
+          )}
         </div>
         <span className="absolute top-4 left-4 rounded-full bg-bg/85 px-3 py-1 font-mono text-[10px] tracking-[0.2em] text-fg uppercase backdrop-blur">
           {featured ? "Featured · " : ""}
@@ -95,13 +133,29 @@ function ProjectCard({ project, featured = false }: { project: Project; featured
         </ul>
 
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
+          {openStudy ? (
+            <button
+              type="button"
+              onClick={openStudy}
+              data-case-study-cta
+              aria-label={`View the ${project.title} case study`}
+              className="group/cta inline-flex cursor-pointer items-center gap-2 rounded-full bg-accent py-2.5 pr-2.5 pl-5 text-sm font-medium text-accent-fg transition-transform duration-300 hover:-translate-y-0.5"
+            >
+              View case study
+              <span className="grid size-6 place-items-center rounded-full bg-accent-fg/20 transition-transform duration-300 group-hover/cta:scale-110">
+                <Maximize2 className="size-3" aria-hidden="true" />
+              </span>
+            </button>
+          ) : null}
           {project.github ? (
             <a
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${project.title} source code on GitHub (opens in a new tab)`}
-              className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-sm font-medium text-bg transition-transform duration-300 hover:-translate-y-0.5"
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-transform duration-300 hover:-translate-y-0.5 ${
+                openStudy ? "border border-line-strong hover:border-fg" : "bg-fg text-bg"
+              }`}
             >
               <GitHubIcon className="size-4" />
               View code
@@ -127,6 +181,6 @@ function ProjectCard({ project, featured = false }: { project: Project; featured
           ) : null}
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

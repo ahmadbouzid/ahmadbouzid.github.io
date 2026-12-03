@@ -4,18 +4,11 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } fr
 import { ArrowDownToLine, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { navLinks, profile } from "@/content/profile";
+import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { useActiveSection } from "@/lib/use-active-section";
 import { ThemeToggle } from "./theme-toggle";
 
 const sectionIds = navLinks.map((link) => link.id);
-
-function lockScroll() {
-  document.documentElement.style.overflow = "hidden";
-}
-
-function unlockScroll() {
-  document.documentElement.style.overflow = "";
-}
 
 export function Navbar() {
   const active = useActiveSection(sectionIds);
@@ -41,8 +34,9 @@ export function Navbar() {
   // The page is scroll-locked while the menu is open, so a native anchor jump gets cut short.
   // Unlock first, close the menu, then scroll to the section ourselves.
   function navigateFromMenu(id: string) {
-    unlockScroll();
     setOpen(false);
+    // Release the lock now (the effect cleanup also runs, the counter never goes below zero).
+    unlockScroll();
     const target = document.getElementById(id);
     if (!target) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -95,7 +95,7 @@ export function Hero() {
             <span aria-hidden="true">/</span>
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-3.5" aria-hidden="true" />
-              {profile.location}, {profile.relocation.toLowerCase()}
+              {profile.location}
             </span>
           </motion.p>
 

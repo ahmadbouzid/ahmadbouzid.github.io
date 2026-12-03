@@ -7,7 +7,6 @@ const principleIcons = [Compass, Rocket, Users];
 
 const facts = [
   { label: "Based in", value: profile.location },
-  { label: "Open to", value: "France, Europe & Tunisia" },
   { label: "Availability", value: "PFE · 4–6 months · Feb 2027" },
   { label: "Focus", value: "Data Engineering · AI/ML" },
 ];

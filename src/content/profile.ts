@@ -21,7 +21,6 @@ export const profile = {
   title: "Data & AI Engineer",
   subtitle: "Final-year engineering student · INSAT",
   location: "Tunis, Tunisia",
-  relocation: "Open to France & Europe",
   availability: "Open to a 4–6 month PFE internship from February 2027",
   availabilityShort: "Available Feb 2027",
   tagline:
@@ -164,6 +163,44 @@ export const marquee = [
   "TypeScript",
 ];
 
+export type Screen = {
+  src: string;
+  width: number;
+  height: number;
+  label: string;
+  title: string;
+  caption: string;
+};
+
+export type PipelineStep = {
+  title: string;
+  detail: string;
+  kind: "io" | "llm" | "rules";
+  side?: string;
+};
+
+export type CaseStudy = {
+  slug: string;
+  headline: string;
+  meta: { label: string; value: string }[];
+  stats: { value: number; suffix?: string; label: string }[];
+  problem: string[];
+  pipeline: PipelineStep[];
+  pipelineNote: string;
+  screens: Screen[];
+  highlights: { title: string; text: string; code?: string }[];
+  results: {
+    total: number;
+    covered: number;
+    compliant: number;
+    toVerify: number;
+    notCompliant: number;
+    verdict: string;
+    summary: string[];
+  };
+  takeaways: string[];
+};
+
 export type Project = {
   id: string;
   title: string;
@@ -177,6 +214,149 @@ export type Project = {
   demo?: string;
   privateNote?: string;
   featured?: boolean;
+  /** Real screenshot used as the card thumbnail instead of the illustration. */
+  cover?: Screen;
+  caseStudy?: CaseStudy;
+};
+
+const tenderScreens: Screen[] = [
+  {
+    src: "/projects/medical-tender-ai/01-upload.webp",
+    width: 1600,
+    height: 850,
+    label: "Upload",
+    title: "Drop the tender, get a recommendation",
+    caption:
+      "The home page is written without any technical terms: the owner uploads the tender PDF as received, or reopens one already analysed.",
+  },
+  {
+    src: "/projects/medical-tender-ai/02-requirements.webp",
+    width: 1600,
+    height: 1356,
+    label: "Requirements",
+    title: "Every line of the tender, read and structured",
+    caption:
+      "273 items and 202 technical requirements extracted from a real hospital tender. Counters show how many items the company actually sells.",
+  },
+  {
+    src: "/projects/medical-tender-ai/03-review.webp",
+    width: 1600,
+    height: 1384,
+    label: "Review",
+    title: "The owner checks and corrects the extraction",
+    caption:
+      "Each requirement keeps the exact text it came from. Corrections are stored on top of the model output, never over it, so every change can be undone.",
+  },
+  {
+    src: "/projects/medical-tender-ai/04-matching.webp",
+    width: 1600,
+    height: 1000,
+    label: "Matching",
+    title: "Tender lines matched against the catalogue",
+    caption:
+      "Coverage at a glance: compliant, to verify, not compliant, and lines outside the catalogue. Supplier names are blurred here.",
+  },
+  {
+    src: "/projects/medical-tender-ai/05-check.webp",
+    width: 1600,
+    height: 882,
+    label: "Check",
+    title: "Requirement by requirement, with units",
+    caption:
+      "The needle gauge is stored without a unit in the catalogue, so the system asks for a confirmation instead of guessing.",
+  },
+  {
+    src: "/projects/medical-tender-ai/06-report.webp",
+    width: 1600,
+    height: 1322,
+    label: "Report",
+    title: "A verdict the owner can read, and override",
+    caption:
+      "The decision report explains the verdict with six numbers. The owner can change it and add a note; the report shows both.",
+  },
+];
+
+const tenderCaseStudy: CaseStudy = {
+  slug: "medical-tender-ai",
+  headline:
+    "An AI assistant that reads public medical tenders, checks every requirement against the company's catalogue, and recommends whether to bid.",
+  meta: [
+    { label: "Role", value: "AI / ML Engineering Intern" },
+    { label: "Company", value: "BM Médicale, Tunis" },
+    { label: "Timeline", value: "9 weeks · Summer 2026" },
+    { label: "Scope", value: "Extraction, rules, API, UI, tests" },
+  ],
+  stats: [
+    { value: 273, label: "tender lines read" },
+    { value: 202, label: "requirements extracted" },
+    { value: 27, label: "lines matched to the catalogue" },
+    { value: 43, label: "automated tests" },
+    { value: 7350, suffix: "+", label: "lines of code" },
+  ],
+  problem: [
+    "BM Médicale answers public tenders from Tunisian hospitals. Each tender is a long PDF, often mixing French and Arabic, listing hundreds of items with technical requirements hidden in free text.",
+    "Deciding whether to bid meant reading every line by hand and comparing it with the company's products. It took hours, and a missed requirement has a real commercial cost.",
+  ],
+  pipeline: [
+    { title: "Tender PDF", detail: "As received from the hospital", kind: "io" },
+    { title: "Extraction", detail: "Gemini + JSON schema + Pydantic validation", kind: "llm", side: "Gemini API" },
+    { title: "Review", detail: "Owner corrections, layered and reversible", kind: "rules" },
+    { title: "Matching", detail: "Same family, name similarity, unit-aware checks", kind: "rules", side: "SQLite catalogue" },
+    { title: "Decision", detail: "Fixed 80% / 50% thresholds", kind: "rules" },
+    { title: "Report", detail: "React UI on a FastAPI backend", kind: "io" },
+  ],
+  pipelineNote:
+    "Only the extraction step uses the language model. Every decision after it relies on fixed, written and tested rules, so each verdict can be explained.",
+  screens: tenderScreens,
+  highlights: [
+    {
+      title: "A strict contract for LLM output",
+      text: "Requirements are typed (minimum, maximum, exact, range, boolean, categorical) and validated by Pydantic. A minimum without '>=' or a range without both bounds never leaves the extractor.",
+      code: `@model_validator(mode="after")
+def validate_requirement(self):
+    if self.requirement_type == "numeric_minimum":
+        if self.operator != ">=":
+            raise ValueError("minimum needs '>='")`,
+    },
+    {
+      title: "Ask, don't guess",
+      text: "When the catalogue lacks information, such as a value stored without a unit, the line becomes 'to verify' instead of being rejected. A tool that rejects products for missing data gets abandoned quickly.",
+    },
+    {
+      title: "Readable decision rules",
+      text: "The verdict fits in a few lines anyone can check. Percentages are rounded down, so 79.6% can never show as 80% and cross the threshold.",
+      code: `RECOMMENDED_CONFIRMED_PERCENT = 80
+BID_AFTER_CHECKS_POSSIBLE_PERCENT = 50
+
+def decide(rules) -> Verdict:
+    for v in ("recommended", "bid_after_checks"):
+        if all(r.passed for r in rules
+               if r.verdict == v):
+            return v
+    return "not_recommended"`,
+    },
+    {
+      title: "A catalogue that learns",
+      text: "Every value the owner confirms is saved to the catalogue and reused for the next tender: a requirement checked once never needs checking again.",
+    },
+  ],
+  results: {
+    total: 273,
+    covered: 27,
+    compliant: 19,
+    toVerify: 7,
+    notCompliant: 1,
+    verdict: "Bid after checks",
+    summary: [
+      "Tested on a real 2026 regional-hospital tender: 19 of the 27 lines the company can supply are compliant (70%), under the 80% threshold, with 7 lines to verify.",
+      "All 7 checks come from missing catalogue information, not unsuitable products. Once confirmed, 26 of 27 lines become compliant and the verdict turns into 'Recommended to bid'.",
+    ],
+  },
+  takeaways: [
+    "Separate what is probabilistic from what is deterministic: the LLM reads, rules decide.",
+    "Design for a non-technical user with incomplete, messy data, where errors have a real cost.",
+    "Never overwrite model output: layered corrections keep history, allow undo and measure extraction quality.",
+  ],
 };
 
 export const projects: Project[] = [
@@ -198,6 +378,8 @@ export const projects: Project[] = [
     art: "tender",
     github: "https://github.com/ahmadbouzid/medical-tender-ai",
     featured: true,
+    cover: tenderScreens[1],
+    caseStudy: tenderCaseStudy,
   },
   {
     id: "odoo-forecasting",
@@ -243,6 +425,8 @@ export type TimelineEntry = {
   period: string;
   points: string[];
   tags?: string[];
+  /** Slug of a project case study this entry links to. */
+  caseStudy?: string;
 };
 
 export const timeline: TimelineEntry[] = [
@@ -259,6 +443,7 @@ export const timeline: TimelineEntry[] = [
       "Matched requirements against the product catalogue to give the owners a coverage view and a bid recommendation",
     ],
     tags: ["Gemini API", "Pydantic", "FastAPI", "React"],
+    caseStudy: "medical-tender-ai",
   },
   {
     id: "yonnovia",
@@ -334,3 +519,7 @@ export const navLinks = [
   { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ] as const;
+
+export const caseStudies = projects
+  .filter((project): project is Project & { caseStudy: CaseStudy } => Boolean(project.caseStudy))
+  .map((project) => ({ project, study: project.caseStudy }));
