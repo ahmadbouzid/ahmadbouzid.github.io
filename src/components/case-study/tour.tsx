@@ -14,6 +14,9 @@ export function ProductTour({ screens, url }: { screens: Screen[]; url: string }
   const [direction, setDirection] = useState(1);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const screen = screens[index];
+  // The frame takes the tallest screenshot's shape, so no screen is ever cropped.
+  const tallest = screens.reduce((a, b) => (b.height / b.width > a.height / a.width ? b : a));
+  const aspectRatio = `${tallest.width} / ${tallest.height}`;
 
   function go(next: number, focus = false) {
     const wrapped = (next + screens.length) % screens.length;
@@ -80,7 +83,7 @@ export function ProductTour({ screens, url }: { screens: Screen[]; url: string }
         className="grid gap-8 lg:grid-cols-12 lg:items-center"
       >
         <BrowserFrame url={url} className="lg:col-span-8">
-          <div className="relative aspect-[16/10] overflow-hidden bg-surface">
+          <div className="relative overflow-hidden bg-surface" style={{ aspectRatio }}>
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
               <motion.div
                 key={screen.src}
@@ -97,7 +100,7 @@ export function ProductTour({ screens, url }: { screens: Screen[]; url: string }
                   width={screen.width}
                   height={screen.height}
                   sizes="(min-width: 1024px) 720px, 95vw"
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-contain object-top"
                 />
               </motion.div>
             </AnimatePresence>

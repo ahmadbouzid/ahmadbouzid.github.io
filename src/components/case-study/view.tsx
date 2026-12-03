@@ -53,7 +53,7 @@ function Label({ index, children }: { index: string; children: ReactNode }) {
 }
 
 export function CaseStudyView({ project, study, titleId }: { project: Project; study: CaseStudy; titleId: string }) {
-  const hero = study.screens[0];
+  const hero = study.hero ?? study.screens[0];
 
   return (
     <article className="px-5 pb-24 sm:px-10 lg:px-16">

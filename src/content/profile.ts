@@ -223,6 +223,8 @@ export type CaseStudy = {
   pipelineNote: string;
   /** Short muted highlight clip shown at the top instead of the first screenshot. */
   video?: DemoVideo;
+  /** Screenshot shown at the top when there is no video (defaults to the first screen). */
+  hero?: Screen;
   screens: Screen[];
   highlights: { title: string; text: string; code?: string }[];
   results: CoverageResults | ModelResults;
@@ -250,53 +252,53 @@ export type Project = {
 const tenderScreens: Screen[] = [
   {
     src: "/projects/medical-tender-ai/01-upload.webp",
-    width: 1600,
-    height: 850,
+    width: 1920,
+    height: 1200,
     label: "Upload",
     title: "Drop the tender, get a recommendation",
     caption:
-      "The home page is written without any technical terms: the owner uploads the tender PDF as received, or reopens one already analysed.",
+      "The home page uses no technical terms: the owner uploads the tender PDF as received, or reopens one already analysed.",
   },
   {
     src: "/projects/medical-tender-ai/02-requirements.webp",
-    width: 1600,
-    height: 1356,
+    width: 1920,
+    height: 1200,
     label: "Requirements",
     title: "Every line of the tender, read and structured",
     caption:
-      "273 items and 202 technical requirements extracted from a real hospital tender. Counters show how many items the company actually sells.",
+      "One of the 273 lines: “Compresse stérile 8*7 /12 plis” becomes four typed requirements (sterile, length, width, ply count), each with the exact words it came from.",
   },
   {
     src: "/projects/medical-tender-ai/03-review.webp",
-    width: 1600,
-    height: 1384,
+    width: 1920,
+    height: 1200,
     label: "Review",
     title: "The owner checks and corrects the extraction",
     caption:
-      "Each requirement keeps the exact text it came from. Corrections are stored on top of the model output, never over it, so every change can be undone.",
+      "The tender PDF opens beside the list. Here the owner corrected the length and width the model had read; the original reading stays visible, so every change can be undone.",
   },
   {
     src: "/projects/medical-tender-ai/04-matching.webp",
-    width: 1600,
-    height: 1000,
+    width: 1920,
+    height: 1200,
     label: "Matching",
     title: "Tender lines matched against the catalogue",
     caption:
-      "Coverage at a glance: compliant, to verify, not compliant, and lines outside the catalogue. Supplier names are blurred here.",
+      "Coverage at a glance: 19 lines compliant, 7 to verify, 1 not compliant, 246 outside the catalogue. Supplier names are blurred here.",
   },
   {
     src: "/projects/medical-tender-ai/05-check.webp",
-    width: 1600,
-    height: 882,
+    width: 1920,
+    height: 1200,
     label: "Check",
     title: "Requirement by requirement, with units",
     caption:
-      "The needle gauge is stored without a unit in the catalogue, so the system asks for a confirmation instead of guessing.",
+      "The tender asks for 8 × 7 cm; the catalogue stores 8 and 7 without a unit, so the rules ask the owner to confirm instead of guessing.",
   },
   {
     src: "/projects/medical-tender-ai/06-report.webp",
-    width: 1600,
-    height: 1322,
+    width: 1920,
+    height: 1200,
     label: "Report",
     title: "A verdict the owner can read, and override",
     caption:
@@ -342,6 +344,7 @@ const tenderCaseStudy: CaseStudy = {
   pipelineNote:
     "Only the extraction step uses the language model. Every decision after it relies on fixed, written and tested rules, so each verdict can be explained.",
   screens: tenderScreens,
+  hero: tenderScreens[2],
   highlights: [
     {
       title: "A strict contract for LLM output",
@@ -398,8 +401,8 @@ def decide(rules) -> Verdict:
 const odooScreens: Screen[] = [
   {
     src: "/projects/odoo-forecasting/01-list.webp",
-    width: 1600,
-    height: 863,
+    width: 1784,
+    height: 962,
     label: "Projects",
     title: "A forecast for every project",
     caption:
@@ -407,8 +410,8 @@ const odooScreens: Screen[] = [
   },
   {
     src: "/projects/odoo-forecasting/02-project.webp",
-    width: 1600,
-    height: 646,
+    width: 1160,
+    height: 626,
     label: "Project",
     title: "The prediction, inside the project form",
     caption:
@@ -416,8 +419,8 @@ const odooScreens: Screen[] = [
   },
   {
     src: "/projects/odoo-forecasting/03-task.webp",
-    width: 1600,
-    height: 863,
+    width: 1160,
+    height: 626,
     label: "Task",
     title: "Every task carries the model's inputs",
     caption:
@@ -425,8 +428,8 @@ const odooScreens: Screen[] = [
   },
   {
     src: "/projects/odoo-forecasting/04-dependencies.webp",
-    width: 1600,
-    height: 863,
+    width: 1160,
+    height: 626,
     label: "Dependencies",
     title: "Dependencies feed the delay",
     caption:
@@ -434,8 +437,8 @@ const odooScreens: Screen[] = [
   },
   {
     src: "/projects/odoo-forecasting/05-live.webp",
-    width: 1600,
-    height: 863,
+    width: 1784,
+    height: 962,
     label: "Live",
     title: "New project, instant forecast",
     caption:
@@ -557,7 +560,7 @@ export const projects: Project[] = [
     art: "tender",
     github: "https://github.com/ahmadbouzid/medical-tender-ai",
     featured: true,
-    cover: tenderScreens[1],
+    cover: tenderScreens[5],
     caseStudy: tenderCaseStudy,
   },
   {
