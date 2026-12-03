@@ -4,10 +4,12 @@ import { motion, type Variants } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import type { CaseStudy, Project } from "@/content/profile";
+import type { CaseStudy, Heading, Project } from "@/content/profile";
 import { BrowserFrame } from "../browser-frame";
 import { GitHubIcon } from "../icons";
 import { CountUp } from "./count-up";
+import { DemoVideo } from "./demo-video";
+import { ModelChart } from "./model-chart";
 import { Pipeline } from "./pipeline";
 import { ResultsChart } from "./results";
 import { ProductTour } from "./tour";
@@ -28,6 +30,15 @@ function Block({ children, className = "" }: { children: ReactNode; className?: 
     >
       {children}
     </motion.section>
+  );
+}
+
+function Title({ heading }: { heading: Heading }) {
+  return (
+    <>
+      {heading.text}
+      <span className="font-serif font-normal italic">{heading.em}</span>
+    </>
   );
 }
 
@@ -70,17 +81,21 @@ export function CaseStudyView({ project, study, titleId }: { project: Project; s
           ))}
         </motion.dl>
         <motion.div variants={rise} className="mt-10">
-          <BrowserFrame>
-            <Image
-              src={hero.src}
-              alt={hero.title}
-              width={hero.width}
-              height={hero.height}
-              priority
-              sizes="(min-width: 1152px) 1050px, 95vw"
-              className="h-auto w-full"
-            />
-          </BrowserFrame>
+          {study.video ? (
+            <DemoVideo video={study.video} url={study.appUrl} label={`${project.title} demo`} />
+          ) : (
+            <BrowserFrame url={study.appUrl}>
+              <Image
+                src={hero.src}
+                alt={hero.title}
+                width={hero.width}
+                height={hero.height}
+                priority
+                sizes="(min-width: 1152px) 1050px, 95vw"
+                className="h-auto w-full"
+              />
+            </BrowserFrame>
+          )}
         </motion.div>
       </motion.header>
 
@@ -103,7 +118,7 @@ export function CaseStudyView({ project, study, titleId }: { project: Project; s
         <div className="lg:col-span-4">
           <Label index="01">The problem</Label>
           <h3 className="text-3xl font-medium tracking-tight text-balance">
-            Hours of reading for a <span className="font-serif font-normal italic">yes or no</span>.
+            <Title heading={study.headings.problem} />
           </h3>
         </div>
         <div className="space-y-5 text-lg leading-relaxed text-pretty text-fg-soft lg:col-span-7 lg:col-start-6">
@@ -117,7 +132,7 @@ export function CaseStudyView({ project, study, titleId }: { project: Project; s
       <Block className="mt-24">
         <Label index="02">How it works</Label>
         <h3 className="mb-10 max-w-2xl text-3xl font-medium tracking-tight text-balance">
-          The model reads. <span className="font-serif font-normal italic">Rules decide.</span>
+          <Title heading={study.headings.pipeline} />
         </h3>
         <Pipeline steps={study.pipeline} />
         <p className="mt-6 flex max-w-3xl gap-3 rounded-2xl border border-line bg-bg p-5 text-sm text-pretty text-fg-soft">
@@ -130,9 +145,9 @@ export function CaseStudyView({ project, study, titleId }: { project: Project; s
       <Block className="mt-24">
         <Label index="03">Product tour</Label>
         <h3 className="mb-10 max-w-2xl text-3xl font-medium tracking-tight text-balance">
-          From a PDF to a decision, in six screens.
+          {study.headings.tour}
         </h3>
-        <ProductTour screens={study.screens} />
+        <ProductTour screens={study.screens} url={study.appUrl} />
       </Block>
 
       {/* Engineering highlights */}
@@ -156,7 +171,7 @@ export function CaseStudyView({ project, study, titleId }: { project: Project; s
       {/* Results */}
       <Block className="mt-24 grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <Label index="05">Results on a real tender</Label>
+          <Label index="05">{study.results.title}</Label>
           <div className="space-y-4 text-pretty text-fg-soft">
             {study.results.summary.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -164,7 +179,11 @@ export function CaseStudyView({ project, study, titleId }: { project: Project; s
           </div>
         </div>
         <div className="lg:col-span-7">
-          <ResultsChart results={study.results} />
+          {study.results.kind === "coverage" ? (
+            <ResultsChart results={study.results} />
+          ) : (
+            <ModelChart results={study.results} />
+          )}
         </div>
       </Block>
 
